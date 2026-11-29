@@ -101,21 +101,25 @@ SERIES = {
     },
     "fed_upper": {
         "name": "Federal funds target range — upper limit",
-        "source": "Board of Governors of the Federal Reserve System, via FRED (St. Louis Fed)",
-        "source_id": "DFEDTARU",
-        "provider": "fred",
+        "source": "Federal Reserve Bank of New York (Markets Data API, EFFR release)",
+        "source_id": "targetRateTo (FRED DFEDTARU as backup)",
+        "provider": "fed",
+        "fred_id": "DFEDTARU",
+        "nyfed_field": "targetRateTo",
         "units": "% per year",
-        "frequency": "Daily",
-        "url": "https://fred.stlouisfed.org/series/DFEDTARU",
+        "frequency": "Daily (business days)",
+        "url": "https://www.newyorkfed.org/markets/reference-rates/effr",
     },
     "fed_lower": {
         "name": "Federal funds target range — lower limit",
-        "source": "Board of Governors of the Federal Reserve System, via FRED (St. Louis Fed)",
-        "source_id": "DFEDTARL",
-        "provider": "fred",
+        "source": "Federal Reserve Bank of New York (Markets Data API, EFFR release)",
+        "source_id": "targetRateFrom (FRED DFEDTARL as backup)",
+        "provider": "fed",
+        "fred_id": "DFEDTARL",
+        "nyfed_field": "targetRateFrom",
         "units": "% per year",
-        "frequency": "Daily",
-        "url": "https://fred.stlouisfed.org/series/DFEDTARL",
+        "frequency": "Daily (business days)",
+        "url": "https://www.newyorkfed.org/markets/reference-rates/effr",
     },
 }
 
@@ -175,11 +179,47 @@ def fetch_inegi(indicator_id: str, token: str) -> pd.DataFrame:
     raise RuntimeError(f"INEGI indicator {indicator_id} failed: {last_error}")
 
 
+_NYFED_CACHE: dict = {}
+
+
+def fetch_nyfed(field: str) -> pd.DataFrame:
+    """Fed funds target range from the New York Fed's EFFR release.
+    Each record carries targetRateFrom (lower) and targetRateTo (upper)."""
+    if "df" not in _NYFED_CACHE:
+        end = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        url = (
+            "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json"
+            f"?startDate={SAMPLE_START}&endDate={end}"
+        )
+        r = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
+        r.raise_for_status()
+        recs = r.json()["refRates"]
+        _NYFED_CACHE["df"] = pd.DataFrame({
+            "date": pd.to_datetime([x["effectiveDate"] for x in recs]),
+            "targetRateFrom": [_to_float(x.get("targetRateFrom")) for x in recs],
+            "targetRateTo": [_to_float(x.get("targetRateTo")) for x in recs],
+        })
+    raw = _NYFED_CACHE["df"]
+    df = raw[["date", field]].rename(columns={field: "value"}).dropna()
+    if df.empty:
+        raise ValueError(f"NY Fed returned no {field} observations")
+    return df.sort_values("date").reset_index(drop=True)
+
+
 def fetch_fred(series_id: str) -> pd.DataFrame:
-    """FRED public CSV download (no API key needed)."""
+    """FRED public CSV download (no API key needed). Backup source; retried
+    because FRED sometimes throttles cloud servers."""
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={SAMPLE_START}"
-    r = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
-    r.raise_for_status()
+    last = None
+    for _ in range(3):
+        try:
+            r = requests.get(url, headers=HEADERS, timeout=90)
+            r.raise_for_status()
+            break
+        except Exception as e:
+            last = e
+    else:
+        raise RuntimeError(f"FRED {series_id} failed: {last}")
     raw = pd.read_csv(io.StringIO(r.text))
     date_col = "observation_date" if "observation_date" in raw.columns else raw.columns[0]
     df = pd.DataFrame({
@@ -217,8 +257,14 @@ def refresh(banxico_token: str | None = None, inegi_token: str | None = None) ->
                 if not inegi_token:
                     raise RuntimeError("INEGI_TOKEN is not set")
                 df = fetch_inegi(spec["source_id"], inegi_token)
-            else:
-                df = fetch_fred(spec["source_id"])
+            else:  # Fed target range: NY Fed first, FRED as backup
+                try:
+                    df = fetch_nyfed(spec["nyfed_field"])
+                except Exception as e_ny:
+                    df = fetch_fred(spec["fred_id"])
+                    spec = {**spec, "source": "Board of Governors of the Federal Reserve System, via FRED (backup; NY Fed failed)",
+                            "url": f"https://fred.stlouisfed.org/series/{spec['fred_id']}"}
+                    message = f"NY Fed failed ({type(e_ny).__name__}); used FRED backup"
             df.to_csv(DATA_DIR / f"{key}.csv", index=False, date_format="%Y-%m-%d")
             latest = df.iloc[-1]
             entry = {

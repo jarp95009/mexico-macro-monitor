@@ -1,0 +1,42 @@
+# Scheduled data refresh for the Mexico Macro Monitor.
+# Runs fetch_data.py every day, then commits the updated CSVs, metadata and
+# log back to the repo. Streamlit Community Cloud redeploys on each commit.
+name: Refresh Mexico data
+
+on:
+  schedule:
+    # 19:23 UTC daily (~13:23 Mexico City), after Banxico publishes the FIX (~12:00 Mexico City).
+    - cron: "23 19 * * *"
+  workflow_dispatch: {}   # adds a "Run workflow" button for manual refreshes
+
+permissions:
+  contents: write         # lets the job commit the refreshed data
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch data from Banxico, INEGI and FRED
+        env:
+          BANXICO_TOKEN: ${{ secrets.BANXICO_TOKEN }}
+          INEGI_TOKEN: ${{ secrets.INEGI_TOKEN }}
+        run: python fetch_data.py
+
+      - name: Commit refreshed data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data logs
+          git commit -m "Data refresh $(date -u +'%Y-%m-%d %H:%M UTC')" || echo "Nothing to commit"
+          git push

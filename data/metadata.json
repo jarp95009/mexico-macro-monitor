@@ -9,10 +9,10 @@
       "frequency": "Daily (business days)",
       "url": "https://www.banxico.org.mx/SieInternet/consultarDirectorioInternetAction.do?sector=6&accion=consultarCuadro&idCuadro=CF102&locale=es",
       "status": "ok",
-      "latest_date": "2026-12-01",
-      "latest_value": 19.6533,
-      "observations": 4254,
-      "last_success_utc": "2026-12-02T15:42:52+00:00"
+      "latest_date": "2026-12-03",
+      "latest_value": 19.6772,
+      "observations": 4256,
+      "last_success_utc": "2026-12-03T20:15:01+00:00"
     },
     "inpc_index": {
       "name": "Consumer price index (INPC)",
@@ -26,7 +26,7 @@
       "latest_date": "2026-10-01",
       "latest_value": 147.026,
       "observations": 202,
-      "last_success_utc": "2026-12-02T15:42:52+00:00"
+      "last_success_utc": "2026-12-03T20:15:01+00:00"
     },
     "inflation_official": {
       "name": "Annual headline inflation (published)",
@@ -40,7 +40,7 @@
       "latest_date": "2026-10-01",
       "latest_value": 3.75,
       "observations": 202,
-      "last_success_utc": "2026-12-02T15:42:52+00:00"
+      "last_success_utc": "2026-12-03T20:15:01+00:00"
     },
     "banxico_rate": {
       "name": "Banxico target for the overnight interbank rate",
@@ -51,10 +51,10 @@
       "frequency": "Daily (changes at policy meetings)",
       "url": "https://www.banxico.org.mx/SieInternet/consultarDirectorioInternetAction.do?sector=18&accion=consultarCuadro&idCuadro=CF101&locale=es",
       "status": "ok",
-      "latest_date": "2026-12-02",
+      "latest_date": "2026-12-03",
       "latest_value": 6.25,
-      "observations": 6165,
-      "last_success_utc": "2026-12-02T15:42:52+00:00"
+      "observations": 6166,
+      "last_success_utc": "2026-12-03T20:15:01+00:00"
     },
     "remittances": {
       "name": "Remittance income, total",
@@ -68,7 +68,7 @@
       "latest_date": "2026-10-01",
       "latest_value": 6068.6605,
       "observations": 202,
-      "last_success_utc": "2026-12-02T15:42:52+00:00"
+      "last_success_utc": "2026-12-03T20:15:01+00:00"
     },
     "reserves": {
       "name": "International reserves",
@@ -82,7 +82,7 @@
       "latest_date": "2026-11-27",
       "latest_value": 256112.8,
       "observations": 882,
-      "last_success_utc": "2026-12-02T15:42:52+00:00"
+      "last_success_utc": "2026-12-03T20:15:01+00:00"
     },
     "igae": {
       "name": "IGAE \u2014 Global Economic Activity Indicator (seasonally adjusted)",
@@ -96,7 +96,7 @@
       "latest_date": "2026-09-01",
       "latest_value": 108.312617285931,
       "observations": 201,
-      "last_success_utc": "2026-12-02T15:42:52+00:00"
+      "last_success_utc": "2026-12-03T20:15:01+00:00"
     },
     "fed_upper": {
       "name": "Federal funds target range \u2014 upper limit",
@@ -109,10 +109,10 @@
       "frequency": "Daily (business days)",
       "url": "https://www.newyorkfed.org/markets/reference-rates/effr",
       "status": "ok",
-      "latest_date": "2026-12-01",
+      "latest_date": "2026-12-02",
       "latest_value": 4.0,
-      "observations": 4248,
-      "last_success_utc": "2026-12-02T15:42:52+00:00"
+      "observations": 4249,
+      "last_success_utc": "2026-12-03T20:15:01+00:00"
     },
     "fed_lower": {
       "name": "Federal funds target range \u2014 lower limit",
@@ -125,14 +125,14 @@
       "frequency": "Daily (business days)",
       "url": "https://www.newyorkfed.org/markets/reference-rates/effr",
       "status": "ok",
-      "latest_date": "2026-12-01",
+      "latest_date": "2026-12-02",
       "latest_value": 3.75,
-      "observations": 4248,
-      "last_success_utc": "2026-12-02T15:42:52+00:00"
+      "observations": 4249,
+      "last_success_utc": "2026-12-03T20:15:01+00:00"
     }
   },
   "sample_start": "2010-01-01",
-  "last_refresh_utc": "2026-12-02T15:42:52+00:00",
+  "last_refresh_utc": "2026-12-03T20:15:01+00:00",
   "refresh_summary": "9/9 series updated",
-  "last_successful_refresh_utc": "2026-12-02T15:42:52+00:00"
+  "last_successful_refresh_utc": "2026-12-03T20:15:01+00:00"
 }
